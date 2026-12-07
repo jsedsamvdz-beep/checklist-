@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mi checklist diario</title>
+<meta name="theme-color" content="#1646b8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Checklist">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1226);--ink:light-dark(#0f1830,#eef2ff);--mute:light-dark(#5b6684,#9aa6c8);--mat:#1646b8;--matl:light-dark(#1646b8,#7aa0ff);--mat2:light-dark(#e8eefc,#16224a);--red:#d8262e;--line:light-dark(#dde3f2,#24305a);--card:light-dark(#ffffff,#111b38)}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:640px;margin:0 auto;padding:0 max(4vw,16px,env(safe-area-inset-right)) 0 max(4vw,16px,env(safe-area-inset-left))}
+.top{background:var(--mat);color:#fff;padding:calc(22px + env(safe-area-inset-top)) 0 26px}
+.top .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center}
+.kick{font-size:14px;opacity:.85;margin:0}
+h1{font:800 clamp(34px,9vw,48px)/1.02 "Barlow Condensed",system-ui,sans-serif;margin:2px 0 6px;text-wrap:balance}
+h1::first-letter,.mnav b::first-letter{text-transform:uppercase}
+.meta{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px}
+.meta b{font-family:"Barlow Condensed",system-ui;font-size:18px;font-weight:800}
+.dial{width:112px;height:112px;position:relative}
+.dial svg{width:100%;height:100%;transform:rotate(-90deg)}
+.dial .n{position:absolute;inset:0;display:grid;place-items:center;font:800 30px/1 "Barlow Condensed",system-ui;text-align:center}
+.dial .n small{display:block;font:500 12px Barlow,system-ui;opacity:.85}
+#arc{transition:stroke-dashoffset .5s ease}
+h2{font:800 26px/1.1 "Barlow Condensed",system-ui;margin:30px 0 10px}
+h3{font:800 20px/1.2 "Barlow Condensed",system-ui;margin:18px 0 6px}
+.sub{color:var(--mute);font-size:14px;margin:-4px 0 12px}
+.list{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:8px}
+.item{width:100%;display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;align-items:center;text-align:left;background:var(--card);color:var(--ink);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;min-height:60px;font:inherit;cursor:pointer}
+.item:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.box{width:30px;height:30px;border-radius:50%;border:2.5px solid var(--matl);display:grid;place-items:center;color:#fff}
+.item .t{font-weight:600}.item .g{display:block;font-size:13px;color:var(--mute)}
+.item.on{background:var(--mat2);border-color:var(--matl)}
+.item.on .box{background:var(--mat);border-color:var(--mat)}
+.item.on .t{text-decoration:line-through;text-decoration-color:var(--red);text-decoration-thickness:2px}
+.status{font-size:13px;color:var(--mute);min-height:20px;margin:8px 2px 0}
+.panel{background:var(--mat2);border-radius:14px;padding:16px;margin-top:8px}
+.panel.sun,.panel.warn{border:2px solid var(--red);background:var(--card)}
+.panel.warn{margin-top:16px}
+.panel.warn p{margin:0 0 4px}
+label{display:block;font-weight:600;margin:12px 0 4px}
+label:first-child{margin-top:0}
+input,textarea{font:inherit;font-size:16px;padding:10px 12px;min-height:44px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);width:100%}
+textarea{min-height:76px;resize:vertical}
+.wstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 6px}
+.stat{background:var(--mat2);border-radius:10px;padding:10px;text-align:center}
+.stat b{display:block;font:800 clamp(24px,7vw,32px)/1 "Barlow Condensed",system-ui;color:var(--matl)}
+.stat span{font-size:13px;color:var(--mute)}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;align-items:end}
+.day{text-align:center;font-size:13px;color:var(--mute)}
+.bar{height:72px;background:var(--mat2);border-radius:8px;display:flex;align-items:flex-end;overflow:hidden;margin-bottom:4px}
+.bar i{display:block;width:100%;background:var(--matl)}
+.bar.win i{background:var(--red)}
+.day.today{color:var(--ink);font-weight:600}
+.legend{font-size:13px;color:var(--mute);margin:8px 0 0}
+details{border-top:1.5px solid var(--line);padding:6px 0}
+summary{font:800 22px/1.2 "Barlow Condensed",system-ui;cursor:pointer;padding:12px 0;list-style-position:inside}
+.due{background:var(--red);color:#fff;font:600 13px Barlow,system-ui;border-radius:99px;padding:2px 10px;margin-left:8px;vertical-align:middle}
+.mnav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.mnav b{font:800 22px "Barlow Condensed",system-ui}
+.fig{position:relative;height:220px;margin:6px 0 4px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--mute)}
+.key i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:6px}
+.hrow{display:grid;grid-template-columns:minmax(0,1fr) 46px;gap:4px 10px;align-items:center;font-size:14px;margin:6px 0}
+.hbar{grid-column:1/-1;height:8px;background:var(--mat2);border-radius:9px;overflow:hidden}.hbar i{display:block;height:100%;background:var(--matl)}
+.hrow .pc{text-align:right;font-weight:600;white-space:nowrap}
+.goals{margin:0 0 12px;padding-left:22px}.goals li{margin:4px 0}
+.erow{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:8px;margin-bottom:8px}
+.erow .pair{display:grid;gap:4px}
+.erow .pair input+input{min-height:38px;font-size:14px;padding:6px 12px}
+button.btn{font:600 16px Barlow,system-ui;min-height:44px;padding:0 16px;border-radius:10px;border:1.5px solid var(--mat);background:var(--mat);color:#fff;cursor:pointer}
+button.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+button:disabled{opacity:.5;cursor:default}
+.del{width:44px;padding:0}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,10em);gap:8px}
+.hint{font-size:13px;color:var(--mute);margin:6px 0 0}
+input[type=file]{padding:8px}
+footer{padding:18px 0 calc(40px + env(safe-area-inset-bottom));font-size:13px;color:var(--mute)}
+@media(max-width:380px){.dial{width:92px;height:92px}.dial .n{font-size:24px}}
+@media(prefers-reduced-motion:reduce){#arc{transition:none}}
+</style></head><body>
+<header class="top"><div class="wrap"><div><p class="kick" id="kick">Mi campamento</p><h1 id="fecha">Hoy</h1><div class="meta"><span>Racha <b id="racha">0</b> días</span><span id="cdwrap" hidden><span id="cdlabel"></span>: faltan <b id="faltan">0</b> días</span></div></div><div class="dial"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="10"/><circle id="arc" cx="60" cy="60" r="52" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7"/></svg><div class="n"><span><span id="count">0/0</span><small>hechos</small></span></div></div></div></header>
+<main class="wrap">
+<div class="panel warn" id="welcome" hidden><p><b>Bienvenido.</b> Tu lista está vacía.</p><p class="sub" style="margin:0">Si traes tus datos de la versión anterior, ve a <b>Respaldo</b> abajo y toca <b>Importar</b>. Si no, abre <b>Editar mi lista</b> y agrega tus hábitos.</p></div>
+<div class="panel warn" id="bkwarn" hidden><p id="bktext"></p><div class="acts"><button class="btn" type="button" id="bkquick">Hacer respaldo ahora</button></div></div>
+<ul class="list" id="list"></ul><p class="status" id="status" aria-live="polite"></p>
+
+<h2>Mi registro de hoy</h2><div class="panel"><label for="mom">Momento bueno del día</label><textarea id="mom" placeholder="Algo que disfruté, agradecí o me hizo sentir bien"></textarea><label for="frase">Frase del día</label><input id="frase" placeholder="Algo que pensé, me dije o me marcó hoy"><div class="acts"><button class="btn" id="saveNote" type="button">Guardar registro</button></div></div>
+
+<section id="wsec" hidden><h2>Cierre de semana</h2><p class="sub" id="wsub"></p><div class="panel sun"><div class="wstats" id="wstats"></div><div id="wqs"></div><div class="acts"><button class="btn" id="saveWeek" type="button">Guardar reflexión</button></div></div></section>
+
+<h2>Últimos 7 días</h2><div class="week" id="week"></div><p class="legend">En rojo, los días ganados: 80% o más de la lista.</p>
+
+<details id="rep" style="margin-top:22px"><summary>Reporte del mes<span class="due" id="due" hidden>Listo</span></summary>
+<div class="mnav"><button class="btn ghost" id="mprev" type="button" aria-label="Mes anterior">‹</button><b id="mlabel"></b><button class="btn ghost" id="mnext" type="button" aria-label="Mes siguiente">›</button></div>
+<div class="wstats" id="mstats"></div>
+<h3>Cumplimiento por día</h3><div class="fig"><svg id="chart" role="img" aria-label="Porcentaje de la lista cumplido cada día del mes"></svg></div>
+<div class="key"><span><i style="background:var(--matl)"></i>% diario</span><span><i style="background:var(--red)"></i>Promedio de 7 días</span></div>
+<h3>Por hábito</h3><div id="habits"></div>
+<h3>Análisis con Claude</h3><p class="sub" style="margin-top:0">Copia tu mes ya preparado y pégalo en la app de Claude para que te diga cómo vas con tus objetivos.</p>
+<div class="acts"><button class="btn" id="copyAI" type="button">Copiar mi mes para Claude</button></div><p class="hint" id="copyMsg" aria-live="polite"></p>
+</details>
+
+<details><summary>Mis objetivos</summary><ol class="goals" id="goals"></ol></details>
+
+<details id="edit"><summary>Editar mi lista</summary><p class="sub" style="margin-top:0">Arriba el hábito; abajo, a qué objetivo ayuda.</p><div id="elist"></div><div class="acts"><button class="btn ghost" id="add" type="button">Agregar hábito</button><button class="btn" id="saveEdit" type="button">Guardar cambios</button></div></details>
+
+<details id="aj"><summary>Ajustes</summary>
+<label for="sname">Nombre del encabezado</label><input id="sname" placeholder="Mi campamento">
+<label for="cdt">Cuenta regresiva</label><div class="two"><input id="cdt" placeholder="Ej. Inglés"><input id="cdd" type="date" aria-label="Fecha de la cuenta regresiva"></div><p class="hint">Déjala vacía para ocultarla.</p>
+<label for="sgoals">Mis objetivos, uno por línea</label><textarea id="sgoals" style="min-height:180px"></textarea>
+<label for="sabout">Sobre mí, para el análisis de Claude</label><textarea id="sabout" placeholder="Quién eres, a qué te dedicas, qué estás trabajando"></textarea>
+<div class="acts"><button class="btn" id="saveAj" type="button">Guardar ajustes</button></div></details>
+
+<details id="bk"><summary>Respaldo</summary>
+<p class="sub" style="margin-top:0">Tus datos viven solo en este teléfono. Haz un respaldo cada semana y guárdalo en tu nube o mándatelo por correo; si borras la app o los datos del navegador, con él los recuperas.</p>
+<p class="hint" id="bklast"></p>
+<div class="acts"><button class="btn" id="exp" type="button">Exportar respaldo</button><button class="btn ghost" id="copyData" type="button">Copiar datos</button></div>
+<h3>Importar</h3><p class="sub" style="margin-top:0">Elige tu archivo de respaldo o pega su contenido. Reemplaza lo que hay en este teléfono.</p>
+<input type="file" id="file" accept=".json,application/json,text/plain" aria-label="Archivo de respaldo">
+<label for="paste">O pega aquí los datos</label><textarea id="paste" placeholder='{"items":[...]}'></textarea>
+<div class="acts"><button class="btn" id="imp" type="button">Importar</button></div><p class="hint" id="impMsg" aria-live="polite"></p>
+</details>
+
+<footer>No llegas a la meta de una carrera que no estás corriendo.</footer>
+</main>
+<script>
+{
+const WQ=['¿Qué salió bien esta semana?','¿Qué me costó o en qué fallé?','¿Qué aprendí de mí?','¿En qué me enfoco la próxima semana?'];
+const LK='checklist-app-v1';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const key=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=()=>key(new Date());
+const day0=()=>{const n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate())};
+const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const parseK=k=>{const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
+const P=v=>Math.round(v*100)+'%';
+
+let S=null;
+function norm(x){
+  x=x&&typeof x==='object'?x:{};
+  if(!Array.isArray(x.items))x.items=[];
+  x.items=x.items.filter(i=>i&&i.id&&i.t).map(i=>({id:String(i.id),t:String(i.t),g:i.g?String(i.g):''}));
+  ['log','notes','weeks'].forEach(f=>{if(!x[f]||typeof x[f]!=='object'||Array.isArray(x[f]))x[f]={}});
+  if(!Array.isArray(x.goals))x.goals=[];
+  if(typeof x.name!=='string')x.name='Mi campamento';
+  if(!x.countdown||typeof x.countdown!=='object')x.countdown={t:'',d:''};
+  if(typeof x.about!=='string')x.about='';
+  if(!x.next)x.next=1;
+  delete x.reports;
+  return x;
+}
+function load(){try{return JSON.parse(localStorage.getItem(LK)||'null')}catch(e){return null}}
+S=norm(load());
+let storeOK=true;
+function persist(){try{localStorage.setItem(LK,JSON.stringify(S));storeOK=true;return true}catch(e){storeOK=false;return false}}
+
+const pct=k=>{if(!S.items.length)return 0;const d=new Set(S.log[k]||[]);return S.items.filter(i=>d.has(i.id)).length/S.items.length};
+function streak(){let n=0,d=day0();if(pct(key(d))<0.8)d=addD(d,-1);while(pct(key(d))>=0.8&&n<999){n++;d=addD(d,-1)}return n}
+
+function render(){
+  const k=today(),done=new Set(S.log[k]||[]),now=new Date();
+  const n=S.items.filter(i=>done.has(i.id)).length,tot=S.items.length;
+  $('#kick').textContent=S.name||'Mi campamento';
+  $('#fecha').textContent=now.toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long'});
+  $('#count').textContent=n+'/'+tot;
+  $('#arc').setAttribute('stroke-dashoffset',String(326.7*(1-(tot?n/tot:0))));
+  $('#racha').textContent=streak();
+  const cd=S.countdown;
+  if(cd.t&&/^\d{4}-\d{2}-\d{2}$/.test(cd.d||'')){$('#cdwrap').hidden=false;$('#cdlabel').textContent=cd.t;$('#faltan').textContent=Math.max(0,Math.round((parseK(cd.d)-day0())/864e5))}else $('#cdwrap').hidden=true;
+  $('#welcome').hidden=tot>0;
+  $('#list').innerHTML=S.items.map(i=>'<li><button type="button" class="item'+(done.has(i.id)?' on':'')+'" data-id="'+esc(i.id)+'" aria-pressed="'+done.has(i.id)+'"><span class="box">'+(done.has(i.id)?'<svg width="16" height="16" viewBox="0 0 16 16"><path d="M3 8.5l3.2 3L13 4.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>':'')+'</span><span><span class="t">'+esc(i.t)+'</span>'+(i.g?'<span class="g">'+esc(i.g)+'</span>':'')+'</span></button></li>').join('');
+  const days=[];for(let j=6;j>=0;j--)days.push(addD(day0(),-j));
+  $('#week').innerHTML=days.map(d=>{const p=pct(key(d));return '<div class="day'+(key(d)===k?' today':'')+'"><div class="bar'+(p>=0.8?' win':'')+'"><i style="height:'+Math.round(p*100)+'%"></i></div>'+esc(d.toLocaleDateString('es-MX',{weekday:'short'}).replace('.',''))+'</div>'}).join('');
+  $('#goals').innerHTML=S.goals.length?S.goals.map(g=>'<li>'+esc(g)+'</li>').join(''):'<li style="list-style:none;margin-left:-22px;color:var(--mute)">Agrégalos en Ajustes.</li>';
+  renderBackup();
+}
+function renderBackup(){
+  const last=S.lastBackup?parseK(S.lastBackup):null,days=last?Math.round((day0()-last)/864e5):null;
+  $('#bklast').textContent=last?'Último respaldo: '+(days===0?'hoy':days===1?'ayer':'hace '+days+' días')+'.':'Todavía no has hecho ningún respaldo.';
+  const has=Object.keys(S.log).length>0;
+  const due=has&&(days===null?Object.keys(S.log).length>=3:days>=7);
+  $('#bkwarn').hidden=!due;
+  if(due)$('#bktext').textContent=days===null?'Aún no tienes respaldo de tus datos.':'Tu último respaldo fue hace '+days+' días.';
+}
+function weekKey(){const d=day0(),w=d.getDay();if(w===0)return key(d);if(w===1&&!S.weeks[key(addD(d,-1))])return key(addD(d,-1));return null}
+function renderWeek(){
+  const sk=weekKey(),sec=$('#wsec');if(!sk){sec.hidden=true;return}
+  sec.hidden=false;sec.dataset.k=sk;
+  const end=parseK(sk),ds=[];for(let j=6;j>=0;j--)ds.push(key(addD(end,-j)));
+  const ps=ds.map(pct),wins=ps.filter(p=>p>=0.8).length,avg=ps.reduce((a,b)=>a+b,0)/7,notes=ds.filter(x=>S.notes[x]).length;
+  $('#wsub').textContent='Semana del '+addD(end,-6).toLocaleDateString('es-MX',{day:'numeric',month:'short'})+' al '+end.toLocaleDateString('es-MX',{day:'numeric',month:'short'})+'. Termina tu lista y cierra la semana con calma.';
+  $('#wstats').innerHTML='<div class="stat"><b>'+wins+'/7</b><span>días ganados</span></div><div class="stat"><b>'+P(avg)+'</b><span>promedio</span></div><div class="stat"><b>'+notes+'</b><span>registros</span></div>';
+  const v=S.weeks[sk]||[];
+  $('#wqs').innerHTML=WQ.map((q,i)=>'<label for="w'+i+'">'+q+'</label><textarea id="w'+i+'"></textarea>').join('');
+  WQ.forEach((q,i)=>{$('#w'+i).value=v[i]||''});
+}
+function renderNote(){const n=S.notes[today()]||{};$('#mom').value=n.m||'';$('#frase').value=n.f||''}
+function collect(){
+  const k=today(),m=$('#mom').value.trim(),f=$('#frase').value.trim();
+  if(m||f)S.notes[k]={m,f};else delete S.notes[k];
+  if(m){const a=new Set(S.log[k]||[]);if(S.items.some(i=>i.id==='momento')&&!a.has('momento')){a.add('momento');S.log[k]=[...a]}}
+  const sec=$('#wsec');if(!sec.hidden&&sec.dataset.k){const v=WQ.map((q,i)=>$('#w'+i).value.trim());if(v.some(Boolean))S.weeks[sec.dataset.k]=v;else delete S.weeks[sec.dataset.k]}
+}
+function status(t){$('#status').textContent=t}
+function save(){collect();status(persist()?'Guardado en este teléfono.':'No se pudo guardar. Revisa el espacio del teléfono.')}
+
+let RM=null,chartRO=null;
+function monthDays(y,m){const n=new Date(y,m+1,0).getDate(),t=day0(),out=[];for(let d=1;d<=n;d++){const dt=new Date(y,m,d),k=key(dt);out.push({d,k,p:pct(k),fut:dt>t})}return out}
+function renderReport(){
+  const {y,m}=RM,days=monthDays(y,m),past=days.filter(d=>!d.fut);
+  $('#mlabel').textContent=new Date(y,m,1).toLocaleDateString('es-MX',{month:'long',year:'numeric'});
+  const avg=past.length?past.reduce((a,b)=>a+b.p,0)/past.length:0,wins=past.filter(d=>d.p>=0.8).length;
+  let best=0,cur=0;past.forEach(d=>{cur=d.p>=0.8?cur+1:0;best=Math.max(best,cur)});
+  const reg=past.filter(d=>S.notes[d.k]).length;
+  $('#mstats').innerHTML='<div class="stat"><b>'+P(avg)+'</b><span>promedio</span></div><div class="stat"><b>'+wins+'/'+past.length+'</b><span>días ganados</span></div><div class="stat"><b>'+best+'</b><span>mejor racha · '+reg+' registros</span></div>';
+  $('#habits').innerHTML=S.items.map(i=>{const c=past.filter(d=>(S.log[d.k]||[]).includes(i.id)).length,p=past.length?c/past.length:0;return '<div class="hrow"><span>'+esc(i.t)+'</span><span class="pc">'+P(p)+'</span><div class="hbar"><i style="width:'+Math.round(p*100)+'%"></i></div></div>'}).join('');
+  $('#copyAI').disabled=!past.length;$('#copyMsg').textContent='';
+  drawChart(days);
+}
+function drawChart(days){
+  const s=$('#chart');
+  const draw=()=>{const W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;const pl=40,pr=10,pt=10,pb=24,n=days.length;
+    const x=d=>pl+(W-pl-pr)*((d-1)/(n-1)),y=p=>pt+(H-pt-pb)*(1-p);
+    const past=days.filter(d=>!d.fut);let g='';
+    [0,.5,.8,1].forEach(v=>{const r=v===.8;g+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+y(v)+'" y2="'+y(v)+'" style="stroke:'+(r?'var(--red)':'var(--line)')+'" stroke-dasharray="'+(r?'4 4':'0')+'"/><text x="'+(pl-6)+'" y="'+(y(v)+4)+'" text-anchor="end" font-size="12" style="fill:var(--mute)">'+v*100+'%</text>'});
+    const st=W<520?7:5;days.forEach(d=>{if(d.d===1||d.d%st===0)g+='<text x="'+x(d.d)+'" y="'+(H-6)+'" text-anchor="middle" font-size="12" style="fill:var(--mute)">'+d.d+'</text>'});
+    if(past.length){const pts=past.map(d=>x(d.d)+','+y(d.p)).join(' ');
+      const ma=past.map((d,i)=>{const w=past.slice(Math.max(0,i-6),i+1);return x(d.d)+','+y(w.reduce((a,b)=>a+b.p,0)/w.length)}).join(' ');
+      g+='<polyline points="'+ma+'" fill="none" style="stroke:var(--red)" stroke-width="2.5" stroke-linejoin="round"/><polyline points="'+pts+'" fill="none" style="stroke:var(--matl)" stroke-width="2" stroke-linejoin="round"/>'+past.map(d=>'<circle cx="'+x(d.d)+'" cy="'+y(d.p)+'" r="3" style="fill:var(--matl)"/>').join('')}
+    s.innerHTML=g};
+  if(chartRO)chartRO.disconnect();chartRO=new ResizeObserver(draw);chartRO.observe(s);draw();
+}
+function aiPrompt(){
+  const {y,m}=RM,ym=y+'-'+String(m+1).padStart(2,'0'),days=monthDays(y,m).filter(d=>!d.fut);
+  const label=new Date(y,m,1).toLocaleDateString('es-MX',{month:'long',year:'numeric'});
+  const habits=S.items.map(i=>'- '+i.t+(i.g?' ('+i.g+')':'')+': '+days.filter(d=>(S.log[d.k]||[]).includes(i.id)).length+' de '+days.length+' días').join('\n');
+  const daily=days.map(d=>d.d+': '+Math.round(d.p*100)+'%').join(', ');
+  const notes=days.filter(d=>S.notes[d.k]).map(d=>'- Día '+d.d+': momento: "'+(S.notes[d.k].m||'')+'" | frase: "'+(S.notes[d.k].f||'')+'"').join('\n')||'(sin registros)';
+  const weeks=Object.keys(S.weeks).filter(k=>k.startsWith(ym)).map(k=>'Semana que cierra '+k+':\n'+WQ.map((q,i)=>'  '+q+' '+(S.weeks[k][i]||'(vacío)')).join('\n')).join('\n')||'(sin reflexiones)';
+  const n=S.goals.length;
+  return 'Eres mi coach personal: directo, cálido y honesto, sin halagos vacíos.'+(S.about?'\n\nSobre mí: '+S.about:'')
+  +'\n\nMis '+n+' objetivos:\n'+(n?S.goals.map((g,i)=>(i+1)+'. '+g).join('\n'):'(sin objetivos escritos)')
+  +'\n\nDatos de '+label+' ('+days.length+' días registrados).\nCumplimiento de hábitos:\n'+habits
+  +'\n\n% de la lista cumplido por día: '+daily+'\n\nMomentos buenos y frases del día:\n'+notes+'\n\nReflexiones semanales:\n'+weeks
+  +'\n\nAnaliza mi mes y dime cómo voy en función de mis objetivos. Responde en español, máximo 380 palabras, con estas secciones:\n## Resumen del mes\n## Cómo vas por objetivo\n(una viñeta por objetivo: Bien, En camino, Atrasado o Sin datos, y por qué en una línea; usa solo los datos, no inventes)\n## Lo que dicen tus momentos y frases\n(patrones de ánimo, temas que se repiten y lo que revelan)\n## 3 acciones para el próximo mes\n(viñetas concretas y medibles)\nSi hay pocos datos, dilo con honestidad.';
+}
+async function copyText(t,msgEl,ok){
+  try{await navigator.clipboard.writeText(t);msgEl.textContent=ok}
+  catch(e){const ta=document.createElement('textarea');ta.value=t;ta.setAttribute('readonly','');ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();ta.setSelectionRange(0,t.length);let done=false;try{done=document.execCommand('copy')}catch(_){}ta.remove();msgEl.textContent=done?ok:'No se pudo copiar automáticamente.'}
+}
+
+// Edición de la lista
+let D=[];
+function renderEdit(){$('#elist').innerHTML=D.length?D.map((i,x)=>'<div class="erow"><div class="pair"><input data-x="'+x+'" data-f="t" value="'+esc(i.t)+'" aria-label="Hábito '+(x+1)+'" placeholder="Hábito"><input data-x="'+x+'" data-f="g" value="'+esc(i.g||'')+'" aria-label="Objetivo del hábito '+(x+1)+'" placeholder="Objetivo (opcional)"></div><button type="button" class="btn ghost del" data-del="'+x+'" aria-label="Quitar">✕</button></div>').join(''):'<p class="hint">Sin hábitos. Toca “Agregar hábito”.</p>'}
+
+// Respaldo
+function backupJSON(){return JSON.stringify(Object.assign({app:'mi-checklist',exportado:new Date().toISOString()},S),null,1)}
+function markBackup(){S.lastBackup=today();persist();renderBackup()}
+async function exportBackup(){
+  collect();persist();
+  const name='checklist-respaldo-'+today()+'.json',txt=backupJSON();
+  const file=new File([txt],name,{type:'application/json'});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){
+    try{await navigator.share({files:[file],title:'Respaldo de mi checklist'});markBackup();$('#impMsg').textContent='';return}catch(e){if(e&&e.name==='AbortError')return}
+  }
+  const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);markBackup();
+}
+function importText(t){
+  let x;try{x=JSON.parse(t)}catch(e){$('#impMsg').textContent='Ese texto no es un respaldo válido.';return}
+  if(!x||!Array.isArray(x.items)){$('#impMsg').textContent='No encontré tu lista en esos datos.';return}
+  delete x.app;delete x.exportado;
+  S=norm(x);
+  if(!S.next||S.next<=S.items.length)S.next=S.items.length+1;
+  persist();render();renderNote();renderWeek();RM=null;initReport();if($('#rep').open)renderReport();
+  $('#paste').value='';$('#file').value='';
+  $('#impMsg').textContent='Listo: '+S.items.length+' hábitos y '+Object.keys(S.log).length+' días importados.';
+}
+
+// Eventos
+$('#list').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(!b)return;const k=today(),a=new Set(S.log[k]||[]),id=b.dataset.id;a.has(id)?a.delete(id):a.add(id);S.log[k]=[...a];if(navigator.vibrate)try{navigator.vibrate(12)}catch(_){};render();save()});
+$('#saveNote').addEventListener('click',()=>{collect();render();save()});
+$('#saveWeek').addEventListener('click',save);
+$('#mprev').addEventListener('click',()=>{RM=RM.m===0?{y:RM.y-1,m:11}:{y:RM.y,m:RM.m-1};renderReport()});
+$('#mnext').addEventListener('click',()=>{RM=RM.m===11?{y:RM.y+1,m:0}:{y:RM.y,m:RM.m+1};renderReport()});
+$('#copyAI').addEventListener('click',()=>{collect();copyText(aiPrompt(),$('#copyMsg'),'Copiado. Abre la app de Claude, pégalo y envíalo.')});
+$('#rep').addEventListener('toggle',()=>{if($('#rep').open)renderReport()});
+$('#edit').addEventListener('toggle',()=>{if($('#edit').open){D=S.items.map(i=>({...i}));renderEdit()}});
+$('#elist').addEventListener('input',e=>{const x=e.target.dataset.x;if(x!=null)D[+x][e.target.dataset.f]=e.target.value});
+$('#elist').addEventListener('click',e=>{const x=e.target.closest('[data-del]');if(!x)return;D.splice(+x.dataset.del,1);renderEdit()});
+$('#add').addEventListener('click',()=>{D.push({id:'h'+(S.next++),t:'',g:''});renderEdit();const ins=document.querySelectorAll('#elist input[data-f=t]');ins[ins.length-1].focus()});
+$('#saveEdit').addEventListener('click',()=>{S.items=D.filter(i=>i.t.trim()).map(i=>({id:i.id,t:i.t.trim(),g:(i.g||'').trim()}));$('#edit').open=false;render();save()});
+$('#aj').addEventListener('toggle',()=>{if(!$('#aj').open)return;$('#sname').value=S.name;$('#cdt').value=S.countdown.t||'';$('#cdd').value=S.countdown.d||'';$('#sgoals').value=S.goals.join('\n');$('#sabout').value=S.about});
+$('#saveAj').addEventListener('click',()=>{S.name=$('#sname').value.trim()||'Mi campamento';S.countdown={t:$('#cdt').value.trim(),d:$('#cdd').value};S.goals=$('#sgoals').value.split('\n').map(s=>s.trim()).filter(Boolean);S.about=$('#sabout').value.trim();$('#aj').open=false;render();save()});
+$('#exp').addEventListener('click',exportBackup);
+$('#bkquick').addEventListener('click',exportBackup);
+$('#copyData').addEventListener('click',()=>{collect();persist();copyText(backupJSON(),$('#impMsg'),'Datos copiados. Pégalos en una nota o correo para guardarlos.').then(()=>{if(/copiados/.test($('#impMsg').textContent))markBackup()})});
+$('#imp').addEventListener('click',()=>{const f=$('#file').files[0];if(f){f.text().then(importText)}else if($('#paste').value.trim())importText($('#paste').value.trim());else $('#impMsg').textContent='Elige un archivo o pega los datos primero.'});
+
+function initReport(){const t=day0(),last=new Date(t.getFullYear(),t.getMonth()+1,0).getDate();
+  if(t.getDate()===last){RM={y:t.getFullYear(),m:t.getMonth()};$('#due').hidden=false;$('#rep').open=true}
+  else if(t.getDate()<=5){const p=new Date(t.getFullYear(),t.getMonth()-1,1),hasData=monthDays(p.getFullYear(),p.getMonth()).some(d=>d.p>0);RM={y:p.getFullYear(),m:p.getMonth()};if(hasData){$('#due').hidden=false;$('#rep').open=true}else RM={y:t.getFullYear(),m:t.getMonth()}}
+  else RM={y:t.getFullYear(),m:t.getMonth()}}
+
+// Si la app queda abierta y cambia el día, refrescar.
+let shown=today();
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&today()!==shown){shown=today();render();renderNote();renderWeek()}});
+
+render();renderNote();renderWeek();initReport();if($('#rep').open)renderReport();
+if(!storeOK)status('Este navegador no deja guardar datos. Instala la app desde Chrome o Safari.');
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body></html>
